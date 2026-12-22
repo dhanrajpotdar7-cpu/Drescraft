@@ -1,0 +1,663 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeskCraft Global — Build Your Ultimate Study Desk, Anywhere</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        ink: '#0F172A',
+                        canvas: '#F8FAFC',
+                        accent: {
+                            DEFAULT: '#4F46E5',
+                            hover: '#4338CA',
+                            soft: '#EEF2FF'
+                        },
+                        tealx: {
+                            DEFAULT: '#0D9488',
+                            soft: '#F0FDFA'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth transitions and toast animation */
+        .tab-active {
+            background-color: #0F172A;
+            color: #FFFFFF;
+            box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.3);
+        }
+        .fade-slide {
+            animation: fadeSlide 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-canvas text-ink font-sans antialiased selection:bg-indigo-500/20 selection:text-indigo-700 overflow-x-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none max-w-sm w-[calc(100%-2.5rem)] sm:w-auto"></div>
+
+    <!-- 1. Sticky Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20 gap-4">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-2.5 shrink-0 group">
+                    <div class="w-9 h-9 rounded-xl bg-accent text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </div>
+                    <div class="leading-tight">
+                        <span class="text-lg font-extrabold tracking-tight text-ink">DeskCraft</span>
+                        <span class="text-xs font-semibold text-accent ml-1">Global</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600">
+                    <a href="#setups" class="hover:text-ink transition-colors">Study Setups</a>
+                    <a href="#bundle" class="hover:text-ink transition-colors">Essential Gear</a>
+                    <a href="#bundle" class="hover:text-ink transition-colors">Bundle Builder</a>
+                    <a href="#discount" class="hover:text-accent transition-colors font-semibold">Student Discount</a>
+                </nav>
+
+                <!-- Right Controls: Currency Switcher + Cart + Mobile Menu -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <!-- Global Currency Switcher -->
+                    <div class="relative">
+                        <select id="currency-select" aria-label="Select Currency"
+                                class="appearance-none bg-slate-100 hover:bg-slate-200/70 border border-slate-200 text-ink text-xs sm:text-sm font-semibold rounded-xl pl-3 pr-7 py-2.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent/30 transition-colors">
+                            <option value="USD">USD ($)</option>
+                            <option value="EUR">EUR (€)</option>
+                            <option value="GBP">GBP (£)</option>
+                            <option value="INR">INR (₹)</option>
+                        </select>
+                        <svg class="w-4 h-4 text-slate-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+
+                    <!-- Interactive Cart Icon -->
+                    <button id="cart-btn" aria-label="View Cart"
+                            class="relative p-2.5 rounded-xl bg-white border border-slate-200 text-ink hover:border-slate-300 shadow-sm transition-all">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        <span id="cart-count" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-accent text-white text-[11px] font-bold flex items-center justify-center shadow">0</span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobile-menu-btn" aria-label="Toggle Menu"
+                            class="lg:hidden p-2.5 rounded-xl bg-white border border-slate-200 text-ink">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-5 space-y-1.5">
+            <a href="#setups" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100">Study Setups</a>
+            <a href="#bundle" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100">Essential Gear</a>
+            <a href="#bundle" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100">Bundle Builder</a>
+            <a href="#discount" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-accent hover:bg-accent-soft">Student Discount (15% Off)</a>
+        </div>
+    </header>
+
+    <!-- 2. Hero Section -->
+    <section class="relative overflow-hidden pt-12 pb-16 lg:pt-20 lg:pb-24">
+        <div class="absolute inset-x-0 -top-24 h-[420px] bg-gradient-to-b from-indigo-100/60 via-teal-50/40 to-transparent blur-3xl -z-10 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <!-- Left Copy -->
+                <div class="lg:col-span-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-xs font-semibold text-slate-700 mb-6">
+                        <span class="w-2 h-2 rounded-full bg-tealx animate-pulse"></span>
+                        Trusted by 50,000+ students across 60+ countries
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-ink leading-[1.1] mb-6">
+                        Build Your Ultimate Study Desk, <span class="text-accent">Anywhere in the World.</span>
+                    </h1>
+                    <p class="text-base sm:text-lg text-slate-600 max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                        Ergonomic, dorm-friendly, and budget-smart gear designed to help students focus longer, ace exams, and keep cables clutter-free—with worldwide shipping and 15% student discount.
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+                        <a href="#setups" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-slate-800 shadow-lg shadow-slate-900/15 transition-all hover:-translate-y-0.5 text-center">
+                            Explore Student Setups
+                        </a>
+                        <a href="#bundle" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white border border-slate-200 text-ink text-sm font-semibold hover:border-accent hover:text-accent shadow-sm transition-all hover:-translate-y-0.5 text-center">
+                            Build Your Bundle
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Featured Kit Showcase Card -->
+                <div class="lg:col-span-6">
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xl shadow-slate-900/5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-tealx">Most Popular Kit</span>
+                                <h2 class="text-xl font-bold text-ink mt-0.5">Late-Night Focus Kit</h2>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold">
+                                    ★ 4.9 (2.4k)
+                                </span>
+                                <span class="px-2.5 py-1 rounded-full bg-tealx-soft border border-teal-200 text-tealx text-xs font-semibold">
+                                    🌍 Global Shipping
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Kit Visual -->
+                        <div class="rounded-2xl overflow-hidden bg-slate-900 aspect-[16/10] mb-5 relative">
+                            <img src="https://placehold.co/800x500/0f172a/e0e7ff?text=Late-Night+Focus+Kit"
+                                 alt="Late-Night Focus Kit desk setup"
+                                 onerror="this.onerror=null; this.src='https://placehold.co/800x500/1e293b/ffffff?text=DeskCraft+Global';"
+                                 class="w-full h-full object-cover">
+                            <div class="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur text-white text-[11px] font-medium">LED Light Bar</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur text-white text-[11px] font-medium">Laptop Stand</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur text-white text-[11px] font-medium">Silent Keys</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                            <div>
+                                <div class="text-xs text-slate-400 line-through" data-usd="149"></div>
+                                <div class="flex items-baseline gap-2">
+                                    <span class="text-2xl font-extrabold text-ink" data-usd="126.65"></span>
+                                    <span class="text-xs font-semibold text-tealx">15% Student Off</span>
+                                </div>
+                            </div>
+                            <button onclick="addToCart('Late-Night Focus Kit', 126.65)"
+                                    class="px-5 py-3 rounded-xl bg-accent hover:bg-accent-hover text-white text-sm font-semibold transition-colors shadow-md shadow-indigo-500/20">
+                                Add Kit to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Worldwide Student Perks Strip -->
+    <section class="py-10 bg-white border-y border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-ink">Worldwide Shipping</div>
+                        <div class="text-xs text-slate-500">Tracked delivery to 60+ countries</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-tealx-soft text-tealx flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-ink">Verified .edu / ID 15% Off</div>
+                        <div class="text-xs text-slate-500">Instant university discount</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-ink">Compact & Dorm-Friendly</div>
+                        <div class="text-xs text-slate-500">Built for small desks & shared rooms</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-ink">2-Year Study Warranty</div>
+                        <div class="text-xs text-slate-500">Hassle-free global replacements</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Interactive Study Setup Tabs ("Find Your Study Style") -->
+    <section id="setups" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-xs font-bold uppercase tracking-widest text-accent">Find Your Study Style</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink mt-2 mb-3">Curated Setups for Every Major</h2>
+                <p class="text-slate-600 text-sm sm:text-base">Switch between three student-tested desk blueprints and add individual essentials straight to your cart.</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex flex-wrap justify-center gap-2.5 mb-10" role="tablist">
+                <button onclick="switchSetup('dorm')" id="tab-dorm" class="setup-tab tab-active px-5 py-3 rounded-xl text-sm font-semibold border border-slate-200 transition-all">
+                    Compact Dorm Setup
+                </button>
+                <button onclick="switchSetup('coding')" id="tab-coding" class="setup-tab px-5 py-3 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition-all">
+                    Coding & Engineering
+                </button>
+                <button onclick="switchSetup('creative')" id="tab-creative" class="setup-tab px-5 py-3 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition-all">
+                    Creative & Note-Taking
+                </button>
+            </div>
+
+            <!-- Dynamic Gear Grid -->
+            <div id="setup-grid" class="grid md:grid-cols-3 gap-6">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Interactive Real-Time Bundle Builder & Discount Calculator -->
+    <section id="bundle" class="py-20 bg-slate-900 text-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-widest text-teal-400">Custom Bundle Builder</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-2 mb-3">Mix, Match & Save 15% Automatically</h2>
+                <p class="text-slate-300 text-sm sm:text-base">Select any <strong class="text-white">3 or more essentials</strong> to unlock the Student Bundle Discount in real time.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                <!-- Selectable Items -->
+                <div id="bundle-items" class="lg:col-span-7 grid sm:grid-cols-2 gap-3.5">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Live Calculation Sidebar -->
+                <div class="lg:col-span-5 bg-slate-800/90 border border-slate-700 rounded-3xl p-6 sm:p-7 sticky top-24">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold">Your Bundle Summary</h3>
+                        <span id="bundle-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold">0 selected</span>
+                    </div>
+
+                    <!-- Progress Bar for 3-Item Unlock -->
+                    <div class="mb-5">
+                        <div class="flex justify-between text-xs text-slate-300 mb-1.5">
+                            <span id="progress-label">Select 3 items for 15% off</span>
+                            <span id="progress-fraction">0/3</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-700 overflow-hidden">
+                            <div id="progress-bar" class="h-full bg-teal-400 transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-sm pb-4 border-b border-slate-700">
+                        <div class="flex justify-between text-slate-300">
+                            <span>Subtotal</span>
+                            <span id="bundle-subtotal" class="font-medium text-white">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-teal-400">
+                            <span>Student Bundle Discount (15%)</span>
+                            <span id="bundle-discount" class="font-semibold">-$0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-baseline justify-between py-5">
+                        <span class="text-sm font-medium text-slate-300">Final Total</span>
+                        <span id="bundle-total" class="text-3xl font-extrabold text-white">$0.00</span>
+                    </div>
+
+                    <button id="add-bundle-btn" onclick="addBundleToCart()" disabled
+                            class="w-full py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-bold text-sm transition-colors shadow-lg shadow-indigo-500/25 disabled:opacity-40 disabled:cursor-not-allowed">
+                        Add Bundle to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Global Student Stories / Testimonials -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-widest text-accent">Global Community</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink mt-2">Loved on Campuses Worldwide</h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-canvas p-6 rounded-2xl border border-slate-200">
+                    <div class="text-amber-500 text-sm mb-3">★★★★★</div>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-5">"My residence desk is tiny, so the laptop stand and monitor light bar were total game-changers. Way less neck pain during finals week."</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-accent text-white font-bold text-sm flex items-center justify-center">EL</div>
+                        <div>
+                            <div class="text-sm font-bold text-ink">Emma Lin</div>
+                            <div class="text-xs text-slate-500">University of Toronto • Computer Science</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-canvas p-6 rounded-2xl border border-slate-200">
+                    <div class="text-amber-500 text-sm mb-3">★★★★★</div>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-5">"The silent compact keyboard and magnetic cable organizer keep my studio desk super clean. Fast shipping to the Netherlands and great student pricing."</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-tealx text-white font-bold text-sm flex items-center justify-center">DV</div>
+                        <div>
+                            <div class="text-sm font-bold text-ink">Daan Vermeer</div>
+                            <div class="text-xs text-slate-500">TU Delft • Aerospace Engineering</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-canvas p-6 rounded-2xl border border-slate-200">
+                    <div class="text-amber-500 text-sm mb-3">★★★★★</div>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-5">"Using the felt desk mat and eye-care light bar makes late-night research papers feel calm and focused instead of straining my eyes."</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-slate-900 text-white font-bold text-sm flex items-center justify-center">KS</div>
+                        <div>
+                            <div class="text-sm font-bold text-ink">Kenji Sato</div>
+                            <div class="text-xs text-slate-500">University of Tokyo • Architecture</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Newsletter / Student Discount Signup -->
+    <section id="discount" class="py-16 bg-canvas border-t border-slate-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-gradient-to-br from-indigo-600 to-teal-600 rounded-3xl p-8 sm:p-12 text-center text-white shadow-xl">
+                <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider mb-4">Student Exclusive</span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold mb-3">Get an extra 10% off your first global order</h2>
+                <p class="text-sm sm:text-base text-white/85 max-w-xl mx-auto mb-8">
+                    Enter your university or personal email below to unlock an instant discount code plus study setup guides.
+                </p>
+
+                <form id="newsletter-form" class="max-w-lg mx-auto flex flex-col sm:flex-row gap-3">
+                    <input type="email" id="newsletter-email" required placeholder="you@university.edu"
+                           class="flex-1 px-4 py-3.5 rounded-xl bg-white text-ink placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-4 focus:ring-white/30">
+                    <button type="submit" class="px-6 py-3.5 rounded-xl bg-ink hover:bg-slate-800 text-white text-sm font-bold transition-colors whitespace-nowrap shadow-md">
+                        Claim Student Code
+                    </button>
+                </form>
+
+                <!-- Inline confirmation message -->
+                <div id="newsletter-success" class="hidden mt-5 inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 border border-white/25 text-sm font-medium">
+                    <span>🎉 Code unlocked! Use</span>
+                    <span class="px-2 py-0.5 rounded bg-white text-ink font-extrabold tracking-wide">STUDYGLOBAL10</span>
+                    <span>at checkout.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Clean Footer -->
+    <footer class="bg-white border-t border-slate-200 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-8 pb-8 border-b border-slate-200 text-sm">
+                <div class="sm:col-span-2 md:col-span-1">
+                    <div class="text-lg font-extrabold text-ink">DeskCraft <span class="text-accent">Global</span></div>
+                    <p class="text-slate-500 mt-2.5 leading-relaxed">Ergonomic, compact, and distraction-free study gear shipped to students across 60+ countries.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-ink mb-3">Quick Links</h4>
+                    <ul class="space-y-2 text-slate-500">
+                        <li><a href="#setups" class="hover:text-ink">Study Setups</a></li>
+                        <li><a href="#bundle" class="hover:text-ink">Bundle Builder</a></li>
+                        <li><a href="#discount" class="hover:text-ink">Student Discount</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-ink mb-3">Global Shipping</h4>
+                    <p class="text-slate-500 leading-relaxed">Express tracked shipping available to North America, Europe, Asia-Pacific, UK, and Australia. Duties calculated cleanly at checkout.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-ink mb-3">Support</h4>
+                    <ul class="space-y-2 text-slate-500">
+                        <li>students@deskcraftglobal.com</li>
+                        <li>2-Year Study Warranty</li>
+                        <li>30-Day Dorm Trial</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <p>© 2026 DeskCraft Global. All rights reserved.</p>
+                <p>Built for focused students everywhere.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application JavaScript -->
+    <script>
+        // Currency Conversion Rates (Base: USD)
+        const currencies = {
+            USD: { symbol: '$', rate: 1, decimals: 2 },
+            EUR: { symbol: '€', rate: 0.92, decimals: 2 },
+            GBP: { symbol: '£', rate: 0.79, decimals: 2 },
+            INR: { symbol: '₹', rate: 84, decimals: 0 }
+        };
+
+        let activeCurrency = 'USD';
+
+        function formatPrice(usdAmount) {
+            const c = currencies[activeCurrency];
+            const converted = usdAmount * c.rate;
+            if (c.decimals === 0) {
+                return c.symbol + Math.round(converted).toLocaleString('en-IN');
+            }
+            return c.symbol + converted.toLocaleString('en-US', { minimumFractionDigits: c.decimals, maximumFractionDigits: c.decimals });
+        }
+
+        function refreshAllPrices() {
+            document.querySelectorAll('[data-usd]').forEach(el => {
+                const usd = parseFloat(el.getAttribute('data-usd'));
+                el.textContent = formatPrice(usd);
+            });
+            switchSetup(currentSetupKey);
+            renderBundleItems();
+        }
+
+        document.getElementById('currency-select').addEventListener('change', (e) => {
+            activeCurrency = e.target.value;
+            refreshAllPrices();
+            showToast(`Currency switched to ${activeCurrency}`);
+        });
+
+        // Toast Notification Helper
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-ink text-white border border-slate-700 shadow-xl text-sm font-medium fade-slide';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-400 shrink-0"></span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 2600);
+        }
+
+        // Cart State
+        let cartCount = 0;
+        let cartTotalUsd = 0;
+
+        function addToCart(name, priceUsd) {
+            cartCount += 1;
+            cartTotalUsd += priceUsd;
+            document.getElementById('cart-count').textContent = cartCount;
+            showToast(`Added "${name}" (${formatPrice(priceUsd)})`);
+        }
+
+        document.getElementById('cart-btn').addEventListener('click', () => {
+            if (cartCount === 0) {
+                showToast('Your cart is empty. Add study gear to start!');
+            } else {
+                showToast(`Cart: ${cartCount} item(s) • Total: ${formatPrice(cartTotalUsd)}`);
+            }
+        });
+
+        // Mobile Menu Toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // Study Setup Tabs Data (Prices in USD)
+        const setupsData = {
+            dorm: [
+                { name: 'Foldable Laptop Stand', benefit: 'Elevates screen to eye level and packs flat in your backpack.', usd: 34, img: 'https://placehold.co/600x400/eef2ff/4f46e5?text=Laptop+Stand' },
+                { name: 'Clamp Desk Light Bar', benefit: 'Zero base footprint—ideal for narrow dorm tables.', usd: 49, img: 'https://placehold.co/600x400/0f172a/e0e7ff?text=LED+Light+Bar' },
+                { name: 'Magnetic Cable Organizer', benefit: 'Keeps phone and laptop chargers neatly anchored.', usd: 19, img: 'https://placehold.co/600x400/f0fdfa/0d9488?text=Cable+Organizer' }
+            ],
+            coding: [
+                { name: 'Silent Compact Keyboard', benefit: 'Tactile 75% layout with quiet switches for shared rooms.', usd: 79, img: 'https://placehold.co/600x400/1e293b/ffffff?text=Compact+Keyboard' },
+                { name: 'Ergonomic Wireless Mouse', benefit: 'Contoured wrist support for 6+ hour coding labs.', usd: 42, img: 'https://placehold.co/600x400/eef2ff/4f46e5?text=Ergonomic+Mouse' },
+                { name: 'Adjustable Aluminum Laptop Stand', benefit: 'Open airflow keeps laptops cool during heavy builds.', usd: 39, img: 'https://placehold.co/600x400/0f172a/99f6e4?text=Aluminum+Stand' }
+            ],
+            creative: [
+                { name: 'Minimalist Felt Desk Mat', benefit: 'Soft surface cushions wrists and frames your tablet or sketchbook.', usd: 28, img: 'https://placehold.co/600x400/e2e8f0/0f172a?text=Felt+Desk+Mat' },
+                { name: 'Eye-Care LED Monitor Light Bar', benefit: 'Adjustable warm-to-cool color temperature for accurate notes.', usd: 49, img: 'https://placehold.co/600x400/0f172a/e0e7ff?text=Warm+Task+Light' },
+                { name: 'Multi-Angle Tablet Stand', benefit: 'Stable hinge built for stylus note-taking and drawing.', usd: 32, img: 'https://placehold.co/600x400/f0fdfa/0d9488?text=Tablet+Stand' }
+            ]
+        };
+
+        let currentSetupKey = 'dorm';
+
+        function switchSetup(key) {
+            currentSetupKey = key;
+            document.querySelectorAll('.setup-tab').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('bg-white', 'text-slate-700');
+            });
+            const activeBtn = document.getElementById(`tab-${key}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('bg-white', 'text-slate-700');
+
+            const grid = document.getElementById('setup-grid');
+            grid.innerHTML = setupsData[key].map(item => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow fade-slide">
+                    <div>
+                        <div class="rounded-xl overflow-hidden bg-slate-100 aspect-[3/2] mb-4">
+                            <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover">
+                        </div>
+                        <h3 class="text-lg font-bold text-ink">${item.name}</h3>
+                        <p class="text-sm text-slate-600 mt-1.5 mb-5">${item.benefit}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <span class="text-xl font-extrabold text-ink">${formatPrice(item.usd)}</span>
+                        <button onclick="addToCart('${item.name}', ${item.usd})"
+                                class="px-4 py-2 rounded-xl bg-ink hover:bg-accent text-white text-xs font-semibold transition-colors">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Real-Time Bundle Builder (Prices in USD)
+        const bundleGear = [
+            { name: 'Adjustable Aluminum Laptop Stand', usd: 39, selected: true },
+            { name: 'Eye-Care LED Monitor Light Bar', usd: 49, selected: true },
+            { name: 'Ergonomic Wireless Mouse', usd: 42, selected: false },
+            { name: 'Felt Desk Mat', usd: 28, selected: false },
+            { name: 'Silent Compact Keyboard', usd: 79, selected: false },
+            { name: 'Magnetic Cable Organizer', usd: 19, selected: false }
+        ];
+
+        let currentBundleFinalUsd = 0;
+
+        function renderBundleItems() {
+            const container = document.getElementById('bundle-items');
+            container.innerHTML = bundleGear.map((item, idx) => `
+                <label class="flex items-center justify-between gap-3 p-4 rounded-2xl border cursor-pointer transition-all ${item.selected ? 'bg-slate-800 border-teal-400/70' : 'bg-slate-800/40 border-slate-700 hover:border-slate-500'}">
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="toggleBundleItem(${idx})"
+                               class="w-4 h-4 accent-teal-400 rounded cursor-pointer">
+                        <span class="text-sm font-medium ${item.selected ? 'text-white' : 'text-slate-300'}">${item.name}</span>
+                    </div>
+                    <span class="text-sm font-bold shrink-0 ${item.selected ? 'text-teal-300' : 'text-slate-400'}">${formatPrice(item.usd)}</span>
+                </label>
+            `).join('');
+            updateBundleSummary();
+        }
+
+        function toggleBundleItem(index) {
+            bundleGear[index].selected = !bundleGear[index].selected;
+            renderBundleItems();
+        }
+
+        function updateBundleSummary() {
+            const selected = bundleGear.filter(i => i.selected);
+            const count = selected.length;
+            const subtotalUsd = selected.reduce((sum, i) => sum + i.usd, 0);
+            const unlocked = count >= 3;
+            const discountUsd = unlocked ? subtotalUsd * 0.15 : 0;
+            currentBundleFinalUsd = subtotalUsd - discountUsd;
+
+            document.getElementById('bundle-badge').textContent = `${count} selected`;
+            document.getElementById('progress-fraction').textContent = `${Math.min(count, 3)}/3`;
+            document.getElementById('progress-bar').style.width = `${Math.min((count / 3) * 100, 100)}%`;
+            document.getElementById('progress-label').textContent = unlocked
+                ? '15% Student Discount unlocked!'
+                : `Add ${3 - count} more item${3 - count === 1 ? '' : 's'} for 15% off`;
+
+            document.getElementById('bundle-subtotal').textContent = formatPrice(subtotalUsd);
+            document.getElementById('bundle-discount').textContent = `-${formatPrice(discountUsd)}`;
+            document.getElementById('bundle-total').textContent = formatPrice(currentBundleFinalUsd);
+            document.getElementById('add-bundle-btn').disabled = count === 0;
+        }
+
+        function addBundleToCart() {
+            const count = bundleGear.filter(i => i.selected).length;
+            if (count === 0) return;
+            addToCart(`Student Bundle (${count} items)`, currentBundleFinalUsd);
+        }
+
+        // Newsletter Discount Form
+        document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('newsletter-email').value.trim();
+            if (!email) return;
+            document.getElementById('newsletter-success').classList.remove('hidden');
+            showToast(`Student code STUDYGLOBAL10 unlocked for ${email}!`);
+            document.getElementById('newsletter-email').value = '';
+        });
+
+        // Initial Render
+        refreshAllPrices();
+    </script>
+</body>
+</html>
+```
