@@ -1,0 +1,6 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Plain static site: one HTML page, with no package.json and nothing to compile.
+# There is no build command, so Netlify publishes the repository root as it is.
+[build]
+  publish = "."
